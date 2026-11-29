@@ -1,0 +1,69 @@
+﻿@page
+@model FrotaSync.Pages.Admin.UsuariosModel
+
+@{
+    ViewData["Title"] = "Gerenciamento de Usuários";
+}
+
+<h1>Gerenciamento de Usuários</h1>
+
+<p>Gerencie as contas e permissões dos usuários do FrotaSync.</p>
+
+@if (TempData["Mensagem"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Mensagem"]
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(Model.Mensagem))
+{
+    <div class="alert alert-danger">
+        @Model.Mensagem
+    </div>
+}
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Nome</th>
+            <th>E-mail</th>
+            <th>Função atual</th>
+            <th>Alterar função</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var usuario in Model.Usuarios)
+        {
+            <tr>
+                <td>@usuario.Nome</td>
+                <td>@usuario.Email</td>
+                <td>@usuario.Funcao</td>
+                <td>
+                    <form method="post">
+                        <input type="hidden"
+                               name="UsuarioId"
+                               value="@usuario.Id" />
+
+                        <select name="Funcao" class="form-select mb-2">
+                            <option value="Usuario"
+                                    selected="@(usuario.Funcao == "Usuario")">
+                                Usuário
+                            </option>
+
+                            <option value="Administrador"
+                                    selected="@(usuario.Funcao == "Administrador")">
+                                Administrador
+                            </option>
+                        </select>
+
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            Salvar
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

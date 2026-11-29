@@ -1,10 +1,30 @@
 ﻿@page
 @model IndexModel
+@using FrotaSync.Models
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
+
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Início";
 }
 
 <div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <h1 class="display-4">
+            Olá, @( (await UserManager.GetUserAsync(User))?.NomeCompleto )
+        </h1>
+
+        <p>Bem-vindo de volta ao FrotaSync!</p>
+    }
+    else
+    {
+        <h1 class="display-4">
+            Bem-vindo ao FrotaSync!
+        </h1>
+
+        <p>Seu sistema de gerenciamento de frotas.</p>
+    }
+
 </div>

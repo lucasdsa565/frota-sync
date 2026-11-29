@@ -2,25 +2,34 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using FrotaSync.Models;
 using FrotaSync.Services;
+using Microsoft.AspNetCore.Authorization;
 
 namespace FrotaSync.Pages
 {
+    [Authorize]
     public class VeiculosModel : PageModel
     {
-        private readonly CsvStorageService _service;
-        public VeiculosModel(CsvStorageService service) => _service = service;
+        private readonly FrotaService _service;
 
-        [BindProperty] public Veiculo NovoVeiculo { get; set; } = new();
-        public List<Veiculo> Veiculos { get; set; } = new();
-
-        public void OnGet()
+        public VeiculosModel(FrotaService service)
         {
-            Veiculos = _service.ListarVeiculos();
+            _service = service;
         }
 
-        public IActionResult OnPost()
+        [BindProperty]
+        public Veiculo NovoVeiculo { get; set; } = new();
+
+        public List<Veiculo> Veiculos { get; set; } = new();
+
+        public async Task OnGetAsync()
         {
-            _service.SalvarVeiculo(NovoVeiculo);
+            Veiculos = await _service.ListarVeiculos();
+        }
+
+        public async Task<IActionResult> OnPostAsync()
+        {
+            await _service.SalvarVeiculo(NovoVeiculo);
+
             return RedirectToPage();
         }
     }

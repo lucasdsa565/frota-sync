@@ -1,4 +1,8 @@
-﻿<!DOCTYPE html>
+﻿@using FrotaSync.Models
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
+
+<!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="utf-8" />
@@ -11,8 +15,13 @@
     <header>
         <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container">
-                <a class="navbar-brand fw-bold" asp-area="" asp-page="/Index">FrotaSync</a>
+
+                <a class="navbar-brand fw-bold" asp-area="" asp-page="/Index">
+                    FrotaSync
+                </a>
+
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-page="/Index">Início</a>
@@ -29,16 +38,65 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-page="/Manutencoes">Manutenções</a>
                         </li>
+
+                        @if (User.IsInRole("Administrador"))
+{
+    <li class="nav-item">
+        <a class="nav-link text-dark" asp-page="/Admin/Usuarios">
+            Usuários
+        </a>
+    </li>
+}
                     </ul>
+
+                    <ul class="navbar-nav align-items-sm-center">
+
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            var usuarioAtual = await UserManager.GetUserAsync(User);
+
+                            <li class="nav-item">
+                                <span class="nav-link text-dark">
+                                    Olá, @usuarioAtual?.NomeCompleto!
+                                </span>
+                            </li>
+
+                            <li class="nav-item">
+                                <form method="post" asp-page="/Account/Logout">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                                        Sair
+                                    </button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-page="/Account/Login">
+                                    Entrar
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="btn btn-primary btn-sm ms-sm-2" asp-page="/Account/Register">
+                                    Criar conta
+                                </a>
+                            </li>
+                        }
+
+                    </ul>
+
                 </div>
             </div>
         </nav>
     </header>
+
     <div class="container">
         <main role="main" class="pb-3">
             @RenderBody()
         </main>
     </div>
+
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
